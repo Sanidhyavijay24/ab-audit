@@ -45,11 +45,13 @@ min_events_per_arm = 50        # warn below this for binary outcomes (normal app
 [checks.drift]
 interaction_alpha = 0.01
 min_shift_in_se = 2.0
+buckets = 2               # days are grouped into this many equal buckets (2 = first vs second week)
 
 [checks.segments]
 fdr_q = 0.05
 overall_alpha = 0.05
 quantile_bins = 4
+min_units_per_arm = 50    # segments smaller than this in either arm are not tested
 
 [faults]
 assignment_loss_random = [0.01, 0.02, 0.05, 0.10]
