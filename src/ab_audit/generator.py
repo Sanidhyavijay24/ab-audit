@@ -54,6 +54,7 @@ class Experiment:
     meta: ExperimentMeta
     covariates: tuple[str, ...]
     categorical: tuple[str, ...]
+    pre_period: tuple[str, ...] = ()
 
     def design(self) -> Design:
         """The design the checks see: planned allocation and column roles, no ground truth."""
@@ -62,6 +63,7 @@ class Experiment:
             planned_allocation=self.meta.allocation,
             covariates=self.covariates,
             categorical=self.categorical,
+            adjust_for=self.pre_period,
             treatment=TREATMENT,
             arrival=ARRIVAL,
             day=DAY,
@@ -167,7 +169,7 @@ def generate(
         days=days,
         assignment=assignment,
     )
-    return Experiment(data, meta, pool.covariates, pool.categorical)
+    return Experiment(data, meta, pool.covariates, pool.categorical, pool.pre_period)
 
 
 def _require(available: int, needed: int, name: str, arm: str) -> None:

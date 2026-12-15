@@ -29,9 +29,12 @@ class DataPool:
     covariates: tuple[str, ...]
     categorical: tuple[str, ...]
     source_note: str = ""
+    pre_period: tuple[str, ...] = ()
     _effects: dict[str, float] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        if not set(self.pre_period) <= set(self.covariates):
+            raise ValueError(f"{self.name}: pre_period columns must also be covariates")
         missing = {TREATMENT, *self.outcomes, *self.covariates, *self.categorical} - set(
             self.frame.columns
         )

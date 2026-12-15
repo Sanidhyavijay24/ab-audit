@@ -2,6 +2,7 @@
 
 from ab_audit.checks.balance import check_balance
 from ab_audit.checks.base import CheckResult, Severity
+from ab_audit.checks.cuped import check_cuped
 from ab_audit.checks.srm import check_srm
 
-__all__ = ["CheckResult", "Severity", "check_balance", "check_srm"]
+__all__ = ["CheckResult", "Severity", "check_balance", "check_cuped", "check_srm"]

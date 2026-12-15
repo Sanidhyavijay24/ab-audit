@@ -37,7 +37,9 @@ looks = 10
 alpha = 0.05
 
 [checks.cuped]
-max_shift_in_raw_se = 2.0
+max_shift_in_raw_se = 2.0      # warn if adjusted and raw effects differ by more than this
+pre_treatment_smd = 0.1        # warn if an adjustment covariate differs this much by arm
+min_events_per_arm = 50        # warn below this for binary outcomes (normal approximation)
 
 [checks.drift]
 interaction_alpha = 0.01

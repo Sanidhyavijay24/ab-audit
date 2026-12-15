@@ -52,4 +52,5 @@ def load_hillstrom(
         covariates=COVARIATES,
         categorical=CATEGORICAL,
         source_note=f"Hillstrom 2008, {treated_arm} vs {control_arm}",
+        pre_period=("history",),
     )
