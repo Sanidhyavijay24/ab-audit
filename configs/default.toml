@@ -1,0 +1,53 @@
+# Thresholds, severity grids and sample sizes.
+# These values are fixed before any reporting run. Tune only on the calibration seeds in eval.toml.
+
+[generator]
+days = 14                 # simulated exposure days for checks 3 and 5
+allocation = 0.5          # planned share of units in the treated arm, set by the design
+
+[datasets.criteo]
+outcomes = ["visit", "conversion"]
+primary_outcome = "visit"
+sample_sizes = [2000, 10000]         # per arm; 50,000 dropped from the main grid for compute
+min_events_per_arm = 50              # conversion is used only when each arm has this many events
+treated_pool_max = 3000000           # the treated pool is subsampled once, with a fixed seed, to save memory
+treated_pool_seed = 20261215
+
+[datasets.hillstrom]
+outcomes = ["visit", "conversion"]   # spend is kept out of the main grid
+primary_outcome = "visit"
+sample_sizes = [500, 1000, 2000]     # per arm; at most about 10% of each arm pool
+treated_arm = "Womens E-Mail"
+control_arm = "No E-Mail"
+
+[checks.srm]
+alpha = 0.001
+
+[checks.balance]
+smd_threshold = 0.1
+omnibus_alpha = 0.01
+
+[checks.peeking]
+looks = 10
+alpha = 0.05
+
+[checks.cuped]
+max_shift_in_raw_se = 2.0
+
+[checks.drift]
+interaction_alpha = 0.01
+min_shift_in_se = 2.0
+
+[checks.segments]
+fdr_q = 0.05
+overall_alpha = 0.05
+quantile_bins = 4
+
+[faults]
+assignment_loss_random = [0.01, 0.02, 0.05, 0.10]
+assignment_loss_correlated = [0.01, 0.02, 0.05, 0.10]
+covariate_imbalance_smd = [0.05, 0.1, 0.2, 0.3]
+peeking_looks = [2, 5, 10, 20]
+novelty_last_week_share = [0.75, 0.5, 0.25, 0.0]
+segment_reversal_share = [0.05, 0.10, 0.20]
+segment_reversal_depth = [0.5, 1.0]

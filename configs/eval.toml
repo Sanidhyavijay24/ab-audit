@@ -1,0 +1,11 @@
+# Evaluation settings. Seed ranges are disjoint by construction: each purpose gets
+# its own root entropy, and replications are spawned children of that root.
+
+[replications]
+fault_cell = 300          # per (dataset, outcome, n, fault, severity)
+null_cell = 1000          # clean and A/A cells
+
+[seeds]
+calibration = 1001        # threshold or tuning work only
+reporting = 2002          # the results in the README
+tests = 3003              # acceptance and simulation tests

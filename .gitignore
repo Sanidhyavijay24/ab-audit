@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# local data cache and large outputs
+/data/
+*.csv.gz
+*.parquet
+!results/**/*.parquet
+
+.vscode/
+.idea/
+.DS_Store
