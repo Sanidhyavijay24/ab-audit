@@ -5,7 +5,7 @@ from __future__ import annotations
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 REPO_CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
 
@@ -14,6 +14,7 @@ REPO_CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
 class GeneratorConfig:
     days: int
     allocation: float
+    assignment: Literal["fixed", "bernoulli"] = "fixed"
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,8 @@ def _dataset(name: str, raw: dict[str, Any]) -> DatasetConfig:
     if any(n <= 0 for n in sizes):
         raise ValueError(f"{name}: sample sizes must be positive, got {sizes}")
     options = {k: v for k, v in raw.items() if k not in known}
+    if options.get("covariate_null", "clean") not in ("clean", "aa"):
+        raise ValueError(f"{name}: covariate_null must be 'clean' or 'aa'")
     return DatasetConfig(name, outcomes, primary, sizes, options)
 
 
@@ -64,7 +67,14 @@ def load_config(path: Path | str | None = None) -> Config:
     """Read ``configs/default.toml`` (or the given file) and validate it."""
     raw = _read(Path(path) if path is not None else REPO_CONFIG_DIR / "default.toml")
     gen = raw["generator"]
-    generator = GeneratorConfig(days=int(gen["days"]), allocation=float(gen["allocation"]))
+    assignment = str(gen.get("assignment", "fixed"))
+    if assignment not in ("fixed", "bernoulli"):
+        raise ValueError("generator.assignment must be 'fixed' or 'bernoulli'")
+    generator = GeneratorConfig(
+        days=int(gen["days"]),
+        allocation=float(gen["allocation"]),
+        assignment="bernoulli" if assignment == "bernoulli" else "fixed",
+    )
     if generator.days < 1:
         raise ValueError("generator.days must be at least 1")
     if not 0.0 < generator.allocation < 1.0:

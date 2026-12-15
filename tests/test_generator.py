@@ -135,3 +135,33 @@ def test_aa_estimate_is_unbiased(synthetic_pool: DataPool) -> None:
     ]
     se_of_mean = np.std(effects, ddof=1) / np.sqrt(len(effects))
     assert abs(np.mean(effects)) < 3 * se_of_mean
+
+
+def test_bernoulli_assignment_varies_arm_sizes(synthetic_pool: DataPool) -> None:
+    sizes = [
+        int(
+            generate(synthetic_pool, "visit", 1000, s, assignment="bernoulli").data[TREATMENT].sum()
+        )
+        for s in replication_seeds(13, 300)
+    ]
+    assert len(set(sizes)) > 20
+    # Binomial(2000, 0.5): mean 1000, sd about 22.4.
+    assert abs(np.mean(sizes) - 1000) < 3 * 22.4 / np.sqrt(300)
+    assert np.std(sizes) == pytest.approx(22.4, rel=0.15)
+
+
+def test_bernoulli_assignment_is_reproducible(synthetic_pool: DataPool) -> None:
+    seed = replication_seeds(14, 1)[0]
+    a = generate(synthetic_pool, "visit", 500, seed, assignment="bernoulli", kind="aa")
+    b = generate(synthetic_pool, "visit", 500, seed, assignment="bernoulli", kind="aa")
+    pd.testing.assert_frame_equal(a.data, b.data)
+    assert a.meta.assignment == "bernoulli"
+
+
+def test_design_carries_no_ground_truth(synthetic_pool: DataPool) -> None:
+    exp = generate(synthetic_pool, "visit", 500, replication_seeds(15, 1)[0], allocation=0.3)
+    design = exp.design()
+    assert design.planned_allocation == 0.3
+    assert design.covariates == ("x",)
+    assert not hasattr(design, "true_effect")
+    design.validate(exp.data)

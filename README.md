@@ -23,6 +23,17 @@ The loaders download two public randomized datasets on first use and cache them 
 - **Hillstrom email**: Kevin Hillstrom's MineThatData challenge file. The Womens E-Mail arm is
   compared with the No E-Mail arm.
 
+### Known issue in the Criteo data
+
+The released Criteo v2.1 file is not balanced across arms on its anonymized features: f3, f6
+and f5 differ between treated and control by a standardized mean difference of 0.03 to 0.05,
+far beyond chance with 14 million rows. The cause is not documented; one plausible reason is
+that the file combines several tests run at different treatment ratios. The outcome
+comparisons are unaffected, because every experiment resampled from Criteo estimates the
+difference between its two pools. The checks that use covariates are affected, so on Criteo
+the balance check and CUPED are evaluated on A/A experiments (both arms drawn from the
+control pool), and their clean-experiment results come from Hillstrom only.
+
 ## Tests
 
 ```

@@ -4,6 +4,7 @@
 [generator]
 days = 14                 # simulated exposure days for checks 3 and 5
 allocation = 0.5          # planned share of units in the treated arm, set by the design
+assignment = "bernoulli"  # units assigned independently, so arm sizes vary as in a real test
 
 [datasets.criteo]
 outcomes = ["visit", "conversion"]
@@ -12,6 +13,9 @@ sample_sizes = [2000, 10000]         # per arm; 50,000 dropped from the main gri
 min_events_per_arm = 50              # conversion is used only when each arm has this many events
 treated_pool_max = 3000000           # the treated pool is subsampled once, with a fixed seed, to save memory
 treated_pool_seed = 20261215
+# The released Criteo file is not balanced on f0..f11 (SMD up to 0.05). Checks that use
+# covariates (balance, CUPED) are therefore evaluated on A/A runs for Criteo.
+covariate_null = "aa"
 
 [datasets.hillstrom]
 outcomes = ["visit", "conversion"]   # spend is kept out of the main grid
@@ -19,6 +23,7 @@ primary_outcome = "visit"
 sample_sizes = [500, 1000, 2000]     # per arm; at most about 10% of each arm pool
 treated_arm = "Womens E-Mail"
 control_arm = "No E-Mail"
+covariate_null = "clean"
 
 [checks.srm]
 alpha = 0.001

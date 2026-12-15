@@ -51,3 +51,10 @@ def test_reused_seed_is_rejected(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="differ"):
         load_eval_config(bad)
+
+
+def test_option_one_is_in_the_config() -> None:
+    cfg = load_config()
+    assert cfg.generator.assignment == "bernoulli"
+    assert cfg.datasets["criteo"].options["covariate_null"] == "aa"
+    assert cfg.datasets["hillstrom"].options["covariate_null"] == "clean"

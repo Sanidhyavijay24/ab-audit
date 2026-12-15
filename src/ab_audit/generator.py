@@ -14,12 +14,14 @@ import numpy as np
 import pandas as pd
 
 from ab_audit.data.pool import TREATMENT, DataPool
+from ab_audit.design import Design
 
 UNIT_ID = "unit_id"
 ARRIVAL = "arrival"
 DAY = "day"
 
 Kind = Literal["clean", "aa"]
+Assignment = Literal["fixed", "bernoulli"]
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,7 @@ class ExperimentMeta:
     seed_spawn_key: tuple[int, ...]
     true_effect: float
     days: int
+    assignment: Assignment = "fixed"
     labels: Mapping[str, object] = field(default_factory=dict)
 
 
@@ -51,6 +54,18 @@ class Experiment:
     meta: ExperimentMeta
     covariates: tuple[str, ...]
     categorical: tuple[str, ...]
+
+    def design(self) -> Design:
+        """The design the checks see: planned allocation and column roles, no ground truth."""
+        return Design(
+            outcome=self.meta.outcome,
+            planned_allocation=self.meta.allocation,
+            covariates=self.covariates,
+            categorical=self.categorical,
+            treatment=TREATMENT,
+            arrival=ARRIVAL,
+            day=DAY,
+        )
 
 
 def replication_seeds(root: int, count: int) -> list[np.random.SeedSequence]:
@@ -85,6 +100,7 @@ def generate(
     allocation: float = 0.5,
     kind: Kind = "clean",
     days: int = 14,
+    assignment: Assignment = "fixed",
 ) -> Experiment:
     """Draw one experiment from ``pool``.
 
@@ -92,6 +108,11 @@ def generate(
     units from the control pool; the true effect is the pool's reference effect.
     ``aa``: both arms are disjoint draws from the control pool; the true effect is zero.
     Arrival order is a uniform random permutation, so there is no real time structure.
+
+    ``assignment="fixed"`` gives arms of exactly the planned sizes. ``"bernoulli"`` assigns
+    each of the ``2 * n`` units to treatment independently with probability ``allocation``,
+    so arm sizes vary as they would in a real experiment. The SRM check needs Bernoulli
+    assignment to have a meaningful false alarm rate; with fixed sizes it can never fire.
     """
     if outcome not in pool.outcomes:
         raise KeyError(f"{pool.name}: unknown outcome {outcome!r}")
@@ -99,6 +120,13 @@ def generate(
         raise ValueError("days must be at least 1")
     n_t, n_c = arm_sizes(n, allocation)
     rng = np.random.default_rng(seed)
+    if assignment == "bernoulli":
+        n_t = int(rng.binomial(2 * n, allocation))
+        n_c = 2 * n - n_t
+        if n_t in (0, 2 * n):
+            raise ValueError(f"Bernoulli assignment left an empty arm at n={n}")
+    elif assignment != "fixed":
+        raise ValueError(f"unknown assignment {assignment!r}")
     treated_pool, control_pool = pool.treated_idx, pool.control_idx
 
     if kind == "clean":
@@ -137,6 +165,7 @@ def generate(
         seed_spawn_key=tuple(int(k) for k in seed.spawn_key),
         true_effect=true_effect,
         days=days,
+        assignment=assignment,
     )
     return Experiment(data, meta, pool.covariates, pool.categorical)
 
