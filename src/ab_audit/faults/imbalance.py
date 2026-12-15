@@ -26,8 +26,9 @@ CANDIDATES_PER_UNIT = 50
 def _weighted_smd(lam: float, z: np.ndarray, x: np.ndarray, mean_c: float, var_c: float) -> float:
     w = np.exp(lam * (z - (z.max() if lam > 0 else z.min())))
     w /= w.sum()
-    m = float(w @ x)
-    v = float(w @ (x - m) ** 2)
+    # np.sum rather than a BLAS dot product: the result must not depend on thread count.
+    m = float(np.sum(w * x))
+    v = float(np.sum(w * (x - m) ** 2))
     return float((m - mean_c) / np.sqrt((v + var_c) / 2))
 
 

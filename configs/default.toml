@@ -26,6 +26,7 @@ treated_arm = "Womens E-Mail"
 control_arm = "No E-Mail"
 covariate_null = "clean"
 imbalance_covariate = "history"
+min_events_per_arm = 50
 
 [checks.srm]
 alpha = 0.001

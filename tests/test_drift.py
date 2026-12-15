@@ -95,3 +95,10 @@ def test_drift_false_alarm_rate_on_real_clean_runs(
     print(f"\n{dataset} clean n={n}: drift flags {flags}/{reps}, interaction rejections {rej}")
     assert wilson_interval(flags, reps)[0] <= CFG["interaction_alpha"]
     assert wilson_interval(rej, reps)[0] <= CFG["interaction_alpha"]
+
+
+def test_single_day_is_skipped_not_crashed() -> None:
+    data = stream(2000, np.zeros(14), np.random.default_rng(5)).assign(day=0)
+    result = check_drift(data, DESIGN, CFG)
+    assert result.severity is Severity.SKIPPED
+    assert "1 exposure day" in result.message

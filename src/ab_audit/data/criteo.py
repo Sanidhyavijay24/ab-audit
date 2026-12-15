@@ -51,8 +51,20 @@ def load_criteo(
     is subsampled once, with a fixed seed, to that many units to save memory. The control pool
     is always kept whole. Reference effects are computed on the pools actually used.
     """
-    frame = _load_full(download)
     note = "Criteo Uplift v2.1, full"
+    sub_cache = (
+        data_dir() / f"criteo-v2.1-treated{treated_pool_max}-seed{treated_pool_seed}.parquet"
+    )
+    if treated_pool_max is not None and sub_cache.exists():
+        # The subsample is cached so parallel workers do not each load all 14M rows.
+        frame = pd.read_parquet(sub_cache)
+        note = (
+            f"Criteo Uplift v2.1, treated pool subsampled to {treated_pool_max:,} "
+            f"(seed {treated_pool_seed})"
+        )
+        treated_pool_max = None
+    else:
+        frame = _load_full(download)
     if treated_pool_max is not None:
         treated = np.flatnonzero(frame[TREATMENT].to_numpy() == 1)
         if treated_pool_max < len(treated):
@@ -61,6 +73,7 @@ def load_criteo(
             control = np.flatnonzero(frame[TREATMENT].to_numpy() == 0)
             keep = np.sort(np.concatenate([keep_treated, control]))
             frame = frame.iloc[keep].reset_index(drop=True)
+            frame.to_parquet(sub_cache, index=False)
             note = (
                 f"Criteo Uplift v2.1, treated pool subsampled to {treated_pool_max:,} "
                 f"(seed {treated_pool_seed})"

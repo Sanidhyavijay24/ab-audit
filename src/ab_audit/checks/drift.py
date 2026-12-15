@@ -71,7 +71,29 @@ def check_drift(data: pd.DataFrame, design: Design, cfg: Mapping[str, float]) ->
     y = data[design.outcome].to_numpy(dtype=np.float64)
     t = data[design.treatment].to_numpy()
     day = data[design.day].to_numpy()
-    coef, se, p = interaction_test(y, t, day)
+    if len(np.unique(day)) < max(2, buckets):
+        return CheckResult(
+            name=NAME,
+            statistic=float("nan"),
+            p_value=None,
+            flag=False,
+            severity=Severity.SKIPPED,
+            message=(
+                f"The data covers {len(np.unique(day))} exposure day(s), too few to test "
+                "whether the effect changes over time."
+            ),
+        )
+    try:
+        coef, se, p = interaction_test(y, t, day)
+    except np.linalg.LinAlgError:
+        return CheckResult(
+            name=NAME,
+            statistic=float("nan"),
+            p_value=None,
+            flag=False,
+            severity=Severity.SKIPPED,
+            message="Treatment and time are collinear in this data, so drift cannot be tested.",
+        )
 
     days = np.unique(day)
     per_day = [difference_in_means(y[day == d], t[day == d]) for d in days]
