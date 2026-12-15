@@ -35,6 +35,7 @@ omnibus_alpha = 0.01
 [checks.peeking]
 looks = 10
 alpha = 0.05
+tau = 0.1                 # mSPRT mixing SD, as a standardized effect (outcome SD units)
 
 [checks.cuped]
 max_shift_in_raw_se = 2.0      # warn if adjusted and raw effects differ by more than this
