@@ -9,13 +9,14 @@ assignment = "bernoulli"  # units assigned independently, so arm sizes vary as i
 [datasets.criteo]
 outcomes = ["visit", "conversion"]
 primary_outcome = "visit"
-sample_sizes = [2000, 10000]         # per arm; 50,000 dropped from the main grid for compute
+sample_sizes = [2000, 10000, 50000]  # per arm
 min_events_per_arm = 50              # conversion is used only when each arm has this many events
 treated_pool_max = 3000000           # the treated pool is subsampled once, with a fixed seed, to save memory
 treated_pool_seed = 20261215
 # The released Criteo file is not balanced on f0..f11 (SMD up to 0.05). Checks that use
 # covariates (balance, CUPED) are therefore evaluated on A/A runs for Criteo.
 covariate_null = "aa"
+imbalance_covariate = "f0"           # the covariate the imbalance fault tilts on
 
 [datasets.hillstrom]
 outcomes = ["visit", "conversion"]   # spend is kept out of the main grid
@@ -24,6 +25,7 @@ sample_sizes = [500, 1000, 2000]     # per arm; at most about 10% of each arm po
 treated_arm = "Womens E-Mail"
 control_arm = "No E-Mail"
 covariate_null = "clean"
+imbalance_covariate = "history"
 
 [checks.srm]
 alpha = 0.001
@@ -56,6 +58,7 @@ min_units_per_arm = 50    # segments smaller than this in either arm are not tes
 [faults]
 assignment_loss_random = [0.01, 0.02, 0.05, 0.10]
 assignment_loss_correlated = [0.01, 0.02, 0.05, 0.10]
+assignment_loss_correlated_rate_ratio = [5.0]   # positives are dropped 5x as often as others
 covariate_imbalance_smd = [0.05, 0.1, 0.2, 0.3]
 peeking_looks = [2, 5, 10, 20]
 novelty_last_week_share = [0.75, 0.5, 0.25, 0.0]

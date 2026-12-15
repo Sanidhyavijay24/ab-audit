@@ -2,7 +2,7 @@
 # its own root entropy, and replications are spawned children of that root.
 
 [replications]
-fault_cell = 300          # per (dataset, outcome, n, fault, severity)
+fault_cell = 500          # per (dataset, outcome, n, fault, severity)
 null_cell = 1000          # clean and A/A cells
 
 [seeds]

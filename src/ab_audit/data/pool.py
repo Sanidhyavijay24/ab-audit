@@ -56,11 +56,19 @@ class DataPool:
         """Mean outcome of the treated pool minus mean outcome of the control pool."""
         if outcome not in self.outcomes:
             raise KeyError(f"{self.name}: unknown outcome {outcome!r}")
+        treated, control = self.arm_means(outcome)
+        return treated - control
+
+    def arm_means(self, outcome: str) -> tuple[float, float]:
+        """Mean outcome of the treated pool and of the control pool."""
+        if outcome not in self.outcomes:
+            raise KeyError(f"{self.name}: unknown outcome {outcome!r}")
         if outcome not in self._effects:
             y = self.frame[outcome].to_numpy(dtype=np.float64)
             t = self.frame[TREATMENT].to_numpy() == 1
-            self._effects[outcome] = float(y[t].mean() - y[~t].mean())
-        return self._effects[outcome]
+            self._effects[outcome] = float(y[t].mean())
+            self._effects[f"{outcome}:control"] = float(y[~t].mean())
+        return self._effects[outcome], self._effects[f"{outcome}:control"]
 
     def summary(self) -> dict[str, float]:
         t = self.frame[TREATMENT].to_numpy() == 1
